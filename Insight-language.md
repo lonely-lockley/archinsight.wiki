@@ -1,4 +1,4 @@
-# Insight language
+# Description
 
 Insight language is a DSL (Domain Specific Language) to translate C4 Model description into DOT language, that can be rendered by Graphviz. At this point, Insight supports only the first two levels of C4.
 
@@ -31,6 +31,12 @@ _ID_ is a unique element identifier and should match following criteria:
 * Followed by zero or more english letters, digits and underscores [a-zA-Z0-9_]*
 
 Identifiers are case sensitive.
+
+## Levels
+
+### Context
+
+### Container
 
 ## Links
 * [Graphviz](https://graphviz.org/)
