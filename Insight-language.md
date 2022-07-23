@@ -29,6 +29,7 @@ The keywords **context**, **container**, **ext**, **external**, **person**, **se
 _ID_ is a unique element identifier and should match following criteria:
 * Start with a lower english letter [a-z]
 * Followed by zero or more english letters, digits and underscores [a-zA-Z0-9_]*
+
 Identifiers are case sensitive.
 
 ## Links
