@@ -3,27 +3,28 @@
 Insight language is a DSL (Domain Specific Language) to translate C4 Model description into DOT language, that can be rendered by Graphviz. At this point, Insight supports only the first two levels of C4.
 
 ## Abstract
-The following is an abstract grammar of Insight language. Keywords are shown in bold and parameter names in italic. Literal characters are given in single quotes. Parentheses ( and ) indicate a one-of selector. Square brackets [ and ] enclose optional items. Vertical bars | separate alternatives. Curving arrow symbol means new line `↪` and arrow `→` means a single TAB character or four whitespaces.
+The following is an abstract grammar of Insight language. Keywords are shown in bold and parameter names in italic. Parentheses ( and ) indicate grouping when needed. Square brackets [ and ] enclose optional items. Vertical bars | separate alternatives. Curving arrow symbol means new line `↪` and arrow `→` means a single TAB character or four whitespaces.
 
 |||
 |---|---|
 | level | (**context \| container**) ID `↪` _definitions_ |
-| context _definitions_ | [**ext \| external**] **system** ID `↪` _params_ |
-||**person** ID `↪` _params_ |
-|| ID '->' ID `↪` _params_ |
-|| ID '~>' ID `↪` _params_ |
-| container _definitions_ | [(**ext \| external**)] **service** ID `↪` _params_ |
-|| [(**ext \| external**)] **storage** ID `↪` _params_ |
-|| ID '->' ID `↪` _params_ |
-|| ID '~>' ID `↪` _params_ |
+| context _definitions_ | [**ext \| external**] **system** ID `↪` _attributes_ |
+||(**person** | **user**) ID `↪` _attributes_ |
+|| ID -> ID `↪` _attributes_ |
+|| ID ~> ID `↪` _attributes_ |
+| container _definitions_ | [(**ext \| external**)] **service** ID `↪` _attributes_ |
+|| [(**ext \| external**)] **storage** ID `↪` _attributes_ |
+|| ID -> ID `↪` _attributes_ |
+|| ID ~> ID `↪` _attributes_ |
 || **module** ID **contains** _list_ |
 | _list_ | ID [','] [_list_] |
-| _params_ | _param_ `↪` [_params_] |
-| _param_ | `→` (**name** \| **tech** \| **technology** \| **desc** \| **description** ) '=' _string literal_ |
-| _string literal_ | text [`↪` `→` `→` text]|
+| _attributes_ | _attribute_ `↪` [_attributes_] |
+| _attribute_ | `→` _key_ = _value_ |
+| _key_ | (**name** \| **tech** \| **technology** \| **desc** \| **description** ) |
+| _value_ | arbitrary text [`↪` `→` `→` arbitrary text] |
 
 ## Keywords
-The keywords **context**, **container**, **ext**, **external**, **person**, **service**, **storage**, **name**, **tech**, **technology**, **desc**, **description**, **module** and **contains** are case sensitive.
+The keywords **context**, **container**, **ext**, **external**, **person**, **user**, **service**, **storage**, **name**, **tech**, **technology**, **desc**, **description**, **module** and **contains** are case sensitive.
 
 ## Identifiers
 _ID_ is a unique element identifier and should match following criteria:
@@ -32,9 +33,105 @@ _ID_ is a unique element identifier and should match following criteria:
 
 Identifiers are case sensitive.
 
+## Comments
+Comments are allowed anywhere except string literals where the will be considered as a part of a string. Insight supports python-styled comments starting with double sharp symbol: ##.
+
+Example:
+```
+context comments
+
+## A comment
+system test  ## Another comment
+    name = Test system ## Not a comment
+```
+
+## String literals
+String literals are used to set a value to an attribute. This an arbitrary text: single or multiline.
+
+Example:
+```
+context literals
+
+system single
+    name = Single line attribute value example
+    desc = Some description
+
+system multi
+    name = Multiline attribute value example
+    desc = First line
+        Second line
+        Third line
+```
+
+## Links
+To make a link between two elements one of two operators used:
+* -> to define a synchronous communication (HTTP for example)
+* ~> to define an asynchronous communication (Kafka for example)
+
+Links have **name**, **technology** (**tech**) and **description** (**desc**) attributes. All attributes are optional.
+Links always connect two defined earlier _IDs_. If inexistent _ID_ referenced with link operator, a compiler exception will be thrown.
+There can be more, then a single link between two _IDs_.
+
+Example:
+```
+context links
+
+system source
+    name = Source system
+system target
+    name = Target system
+source -> target
+    tech = HTTP, REST
+    desc = A synchronous request from source to target
+target ~> source
+    tech = Kafka, JSON
+    desc = An asynchronous response from target to source
+```
+
 ## Levels
 
+Each Insight definition must start with a keyword defining a C4 level: **context** or **container** followed by a project identifier.
+
 ### Context
+Context level describes a system and how it communicates with external world. A context level (L1) defines person actors accessing a system. In Insight language context level uses following entities to describe internal and external elements of an architecture:
+* **system** - a current system that is going to be described
+* (**ext** | **external**) **system** - a system that can be considered as external to a described one
+* (**person** | **user**) - an actor interacting with a system
+
+Example photo album app can be described in this way:
+```
+context album
+
+person visitor
+    name = An arbitrary user
+
+system album
+    name = Photo album
+    tech = Java, Spring boot
+    desc = A simple photo album to share own photos
+
+ext system object_storage
+    name = Amazon S3
+    desc = Used to store photos
+
+ext system auth_provider
+    name = Google auth
+    desc = An openid provider
+
+visitor -> album
+    tech = Http, REST
+    desc = Authenticates with Auth provider and 
+        get full access to store and view own photos
+album -> object_storage
+    tech = Http, REST
+    desc = Store and retrieve photos
+album -> auth_provider
+    tech = Http, REST
+    desc = Verify auth
+visitor -> auth_provider
+    tech = Http, REST
+    desc = Authenticate with credentials
+```
 
 ### Container
 
