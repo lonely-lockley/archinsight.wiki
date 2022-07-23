@@ -9,7 +9,7 @@ The following is an abstract grammar of Insight language. Keywords are shown in 
 |---|---|
 | level | (**context \| container**) ID `↪` _definitions_ |
 | context _definitions_ | [**ext \| external**] **system** ID `↪` _attributes_ |
-||(**person** | **user**) ID `↪` _attributes_ |
+||(**person** \| **user**) ID `↪` _attributes_ |
 || ID -> ID `↪` _attributes_ |
 || ID ~> ID `↪` _attributes_ |
 | container _definitions_ | [(**ext \| external**)] **service** ID `↪` _attributes_ |
