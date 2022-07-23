@@ -135,7 +135,7 @@ visitor -> auth_provider
 
 ### Container
 
-## Links
+## Additional information
 * [Graphviz](https://graphviz.org/)
 * [DOT language](https://graphviz.org/doc/info/lang.html)
 * [C4 Model](https://c4model.com/)
