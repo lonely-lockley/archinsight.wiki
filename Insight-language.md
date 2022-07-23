@@ -93,10 +93,12 @@ target ~> source
 Each Insight definition must start with a keyword defining a C4 level: **context** or **container** followed by a project identifier.
 
 ### Context
-Context level describes a system and how it communicates with external world. A context level (L1) defines person actors accessing a system. In Insight language context level uses following entities to describe internal and external elements of an architecture:
+Context level (L1) describes a system and how it communicates with external world. Besides that, L1 defines person actors interacting with a system. In Insight language context level uses following entities to describe internal and external elements of an architecture:
 * **system** - a current system that is going to be described
 * (**ext** | **external**) **system** - a system that can be considered as external to a described one
 * (**person** | **user**) - an actor interacting with a system
+
+Context level entities have name, technology (tech) and description (desc) attributes. A **name** attribute is required, other ones are optional.
 
 Example photo album app can be described in this way:
 ```
@@ -134,9 +136,28 @@ visitor -> auth_provider
 ```
 
 And result is:<br />
-<img src="https://github.com/lonely-lockley/archinsight/blob/master/.wiki/context_example.png" alt="Photo album context" width="700" />
+<img src="https://github.com/lonely-lockley/archinsight/blob/master/.wiki/context_example.png" alt="Photo album L1" width="700" />
 
 ### Container
+Container level (L2) is focused on a system's internal structure. This is a place to describe all internal and external services, storages and their ways of communication. In Insight language container level uses following entities to describe internal and external elements of an architecture:
+* **service** - a service in a described system
+* (**ext** | **external**) **service** - a service or system that can be considered as external to a described system
+* **storage** - a storage used by a service
+* (**ext** | **external**) **storage** - a storage that can be considered as external to a described system
+* **module** - a way to make a logical group of entities
+
+Container level entities have name, technology (tech) and description (desc) attributes. 
+For **storage** any single attribute required: it must have at least name, technology or description defined.
+For other entities a **name** attribute is required, other ones are optional.
+
+**Modules** cannot be linked.
+
+Example photo album app can be described in this way:
+```
+```
+
+And result is:<br />
+<img src="https://github.com/lonely-lockley/archinsight/blob/master/.wiki/container_example.png" alt="Photo album L2" width="700" />
 
 ## Additional information
 * [Graphviz](https://graphviz.org/)
