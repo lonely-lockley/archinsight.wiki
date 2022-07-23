@@ -133,6 +133,9 @@ visitor -> auth_provider
     desc = Authenticate with credentials
 ```
 
+And result is:<br />
+<img src="https://github.com/lonely-lockley/archinsight/blob/master/.wiki/context_example.png" alt="Photo album context" width="700" />
+
 ### Container
 
 ## Additional information
