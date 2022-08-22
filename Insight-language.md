@@ -89,6 +89,9 @@ target ~> source
 ```
 
 ## Annotations
+Annotation is a special directive for Archinsight. It is applied to an element and starts with an `@` symbol, followed by annotation name and zero or more parameters in parentheses separated by comma. 
+
+### @attribute
 An `@attribute` annotation can be used on system, service, storage, user (person) and Link elements. This allows a user to add or override element attributes directly in Graphviz. Using attributes is sometimes needed to improve schema presentation.
 
 Any Graphviz node or link attribute supported.
