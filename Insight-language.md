@@ -88,6 +88,29 @@ target ~> source
     desc = An asynchronous response from target to source
 ```
 
+## Modules
+A Module element can be added to Container diagram and is used to group elements into some logical structure. Modules cannot be linked.
+
+Example
+```
+container modules
+
+service front
+    name = Frontend
+
+service first
+    name = First
+
+service second
+    name = Second
+
+module back contains first, second
+    name = Backend
+
+front -> first
+front -> second
+```
+
 ## Annotations
 Annotation is a special directive for Archinsight. It is applied to an element and starts with an `@` symbol, followed by annotation name and zero or more parameters in parentheses. Different parameters are separated by a comma.
 
