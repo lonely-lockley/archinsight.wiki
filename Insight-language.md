@@ -88,6 +88,28 @@ target ~> source
     desc = An asynchronous response from target to source
 ```
 
+## Annotations
+An `@attribute` annotation can be used on system, service, storage, user (person) and Link elements. This allows a user to add or override element attributes directly in Graphviz. Using attributes is sometimes needed to improve schema presentation.
+
+Any Graphviz node or link attribute supported.
+
+Example:
+```
+context attributes
+
+@attribute(width=3)
+system source
+    name = Source system
+@attribute(width=3,height=3)
+system target
+    name = Target system
+@attribute(style=dotted,arrowhead=diamond)
+source -> target
+    tech = HTTP, REST
+target ~> source
+    tech = Kafka, JSON
+```
+
 ## Levels
 
 Each Insight definition must start with a keyword defining a C4 level: **context** or **container** followed by a project identifier.
