@@ -1,0 +1,35 @@
+version: "3"
+services:
+  gateway:
+    image: "envoyproxy/envoy:v1.27.0"
+    container_name: gateway
+    hostname: gateway
+    restart: always
+    user: envoy
+    ports:
+      - 8081:10000
+    environment:
+      - ENVOY_UID=777
+      - ENVOY_GID=777
+      - loglevel=info
+    networks:
+      - archinsight
+    volumes:
+      - ./gateway/envoy.yaml:/etc/envoy/envoy.yaml
+
+  db:
+    image: postgres:15.4-alpine
+    container_name: postgres
+    hostname: postgres
+    restart: always
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres/data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=12345678
+
+networks:
+  archinsight:

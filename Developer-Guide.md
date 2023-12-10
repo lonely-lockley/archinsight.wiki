@@ -1,106 +1,127 @@
 # How to run service locally
 
 ## Requarements
-For the service to work correctly, you need to install the Graphviz package.
-<br>GraphViz do not provide precompiled packages any more. You can install this package using binaries provided by third-party sites.
-Bellow 
-<br>Below are examples of installing this package for several operating systems
+
+## 1. GraphViz
+
+It is necessary to install the GraphViz package to launch the service successfully.
+Precompiled packages are no longer available from GraphViz. You can install this package using binaries provided by third-party sites.
+<br>You can find more detailed information about GraphViz installation on the [official site](https://graphviz.org/download/)
+
+## 2. Docker App
+
+Archinsight uses some services that are recommended to run using docker containers. To do this, you need to install Docker Desktop.
+
+Docker Desktop enables you to create, distribute, and execute containerized applications and microservices. Docker Desktop is free for personal use.
+
+You can find instructions on how to install Docker Desktop on your operating system on the official website at the URL https://docs.docker.com/desktop/
+
+## 3. Envoyproxy and Postgresql DB
+
+Archinsight uses Envoyproxy version 1.27.0 and Postgresql DB version 15.4. You can run these services using a docker-compose file. Also, you can find a link to the example of a docker-compose file on our site below.
+<p>All necessary docker images will be downloaded to your computer the first time you execute docker-compose.
+
+
+## 4. Java version
+
+Archinsight uses Java version 17.
+
+# Running Archinsight service locally on your workstation
+
+It is necessary to start the proxy and database services before starting other services from the IDE. 
+<br>For testing purposes, you can use the configuration files below:
+
+- Docker-compose file: [docker-docker-compose_db_and_proxy.yml](examples/docker-compose_db_and_proxy.yml)
+- Envoyproxy configuration: [envoy.yaml](examples/envoy.yaml)
+- SQL script for database creation: [create_database.sql](examples/create_database.sql)
+
+The catalog structure used for running Envoyproxy and Postgresql DB Server by the docker-compose is the following:
+```shell
+root
+  |
+  |-- gateway
+  |     |-- envoy.yaml
+  |
+  |-- postgres
+  |     |-- data
+  |     |-- init
+  |           |-- create_database.sql
+  |
+  |-- docker-compose_db_and_proxy.yml
+
+```
+
+You can use the following command to run services:
+```shell
+docker-compose -f docker-compose_db_and_proxy.yml up
+```
+By entering the following command, you can stop running services:
+```shell
+docker container ls --filter "name=^postgres|gateway$" --format "{{.ID}}" | xargs docker stop | xargs docker rm
+```
+The picture below illustrates an example of launching the services:
+<p><img src="images/running_proxy_and_db.png" alt="Starting proxy and database services" width="700" />
+
+Also, you need to set the environment variables like in the tables below:
+### Editor-UI Service
+
+| Environment Variable | Value                 | Description                                                 |
+| -------------------- | --------------------- | ----------------------------------------------------------- |
+| DEV_MODE             | true                  | turn on debug mode for log output                           |
+| DOMAIN               | localhost:8081        |                                                             |
+| IDENTITY_TOKEN       | identityid            | It must be the same as SECURITY_TOKEN in "Identity Service" |
+| IDENTITY             | http://localhost:3336 | url of identity service                                     |
+| LOGIN                | http://localhost:8081 | url of login service                                        |
+| TRANSLATOR           | http://localhost:3334 | url of translator service                                   |
+| RENDERER             | http://localhost:3335 | url of renderer service                                     |
+
 <br>
-<br> You can find more detailed information about GraphViz installation on the [official site](https://graphviz.org/download/)
 
-### MacOS:
-You can install GraphViz to MacOS using one of the package managers: MacPorts or Homebrew
+### Identity Service
 
-1. Installation using MacPort.
-<br>MacPorts provides both stable and development versions of Graphviz. These can be installed using ports graphviz or graphviz-devel:
+| Environment Variable  | Value                 | Description                                                  |
+| --------------------- | --------------------- | ------------------------------------------------------------ |
+| MICRONAUT_SERVER_PORT | 8081                  | setting port value which used by micronaut server            |
+| DEV_MODE              | true                  | turn on debug mode for log output                            |
+| DATABASE_HOST         | 127.0.0.1             |                                                              |
+| DATABASE_PORT         | 5432                  |                                                              |
+| DATABASE              | identity              |                                                              |
+| DATABASE_USER         | identity_srv          |                                                              |
+| DATABASE_PASSWORD     | 1234                  |                                                              |
+| DOMAIN                | localhost:8081        |                                                              |
+| IDENTITY_PORT         | 3336                  |                                                              |
+| KID                   | test                  |                                                              |
+| OAUTH_CLIENT_ID       | ''                    |                                                              |
+| OAUTH_CLIENT_SECRET   | ''                    |                                                              |
+| PUBLIC_HOST           | http://localhost:8081 |                                                              |
+| SECURITY_TOKEN        | identityid            | It must be the same as IDENTITY_TOKEN in "Editor-UI Service" |
 
-    ```shell
-    sudo port install graphviz
-    ``` 
-
-2. Installation using Homebrew:
- 
-    ```shell
-    brew install graphviz
-    ```
-
-### Linux:
-
-```shell
-sudo apt install graphviz
-or
-sudo yum install graphviz
-```
 <br>
 
----
-<p>If you want to run service using docker images, you need to have docker app installed.</p>
+### Renderer Service
 
-## Run service from IDE
-By default, services start and start listening the same port 8080, which does not allow you to start all services from the IDE at the same time.
-<br> To avoid this you need to set following environment variables:
+| Environment Variable  | Value | Description                                       |
+| --------------------- | ----- | ------------------------------------------------- |
+| MICRONAUT_SERVER_PORT | 3335  | setting port value which used by micronaut server |
 
-<table>
-    <thead>
-        <tr>
-            <th align="center">Service</th>
-            <th align="center">Environment Variable</th>
-            <th align="center">Description</th>
-        </tr>
-    </thead>
-    <tbody>
-        <tr>
-            <td rowspan=3> editor-ui </td>
-            <td>COMPILER=http://localhost:3334</td>
-            <td> url of translator service </td>
-        </tr>
-        <tr>
-            <td>RENDERER=http://localhost:3335</td>
-            <td> url of renderer service </td>
-        </tr>
-        <tr>
-            <td>DEV_MODE=true</td>
-            <td> turn on debug mode for log output </td>
-        </tr>
-        <tr>
-            <td> renderer </td>
-            <td>MICRONAUT_SERVER_PORT=3335</td>
-            <td> setting port value which used by micronaut server </td>
-        </tr>
-        <tr>
-            <td> translator </td>
-            <td>MICRONAUT_SERVER_PORT=3334</td>
-            <td> setting port value which used by micronaut server </td>
-        </tr>
-</table>
+<br>
 
-## Run service using docker containers
-You can run Archinsight using docker containers. They can be run separately from each other or using a docker-compose file.
-<br>But before that, you need to build them. To do this, you need to run the following command:
-```bash
-./gradlew clean dockerBuild
-```
-This will build the docker images for the translator, renderer and editor-ui and place them into local docker repository. You can see how the build result will look like in the picture below:
-<p><img src="images/docker_descktop.png" alt="Local repository: assembled images" width="700" />
+### Translator Service
 
-After this you can run all services using following commands:
-```shell
-docker run -p 3333:8080 lonelylockley/archinsight:translator-1.1.1-SNAPSHOT
+| Environment Variable  | Value | Description                                       |
+| --------------------- | ----- | ------------------------------------------------- |
+| MICRONAUT_SERVER_PORT | 3334  | setting port value which used by micronaut server |
 
-docker run -p 3334:8080 lonelylockley/archinsight:renderer-1.1.1-SNAPSHOT
-```
-<p>To start editor-ui service you need to set the COMPILER and RENDERER environment variables which point to the translator and renderer servers as it shows in the pictures below (but don't forget to change the IP from example to your server's IP):</p>
+After these services have successfully started and all environment variables are set up, you can launch the remaining services from the IDE console.
+<p>After starting the "Identity" service, the table "userdata" will be created in the database. After this, it is necessary to add a test user to the table. The email address of the test user should be y_menya@emaila.net.</p>
+You need to specify an avatar too. You can use the following pictures as an avatar: "static/test-avatar. jpeg".
+<br><img src="images/test_user.png" alt="Example of test user" width="700" />
 
-```shell
-docker run -p 3335:8080 -e COMPILER='http://192.168.1.108:3333' -e RENDERER='http://192.168.1.108:3334' lonelylockley/archinsight:editor-ui-1.1.1-SNAPSHOT
-```
-<br>You can also use docker-compose.yml to start the archinsight service with the following command:
+The DB will save data in the directory "postgres/data". So, you will not need to create a test user again during subsequent launches.
+<p>After all these manipulations, you can access the service at http://localhost:8080.</p>
+The site will look like this:
+<p><img src="images/archinsight-service_before_login.png" alt="Archinsight main page before login" width="700" />
 
-```shell
-docker-compose -f path_to_file/docker-compose.yml up
-```
-You can use example of [docker-compose.yml](examples/docker-compose.yml) for your tests
-
-Once launched, you can access the site at the URL http://localhost:3335
-<br>The site will look like this:
-<p><img src="images/archinsight-service.png" alt="Archinsight Editor-UI" width="700" />
+Click on the "Test Login" to log in as a test user. After successful login, you will see that the "Sign in with Google" icon changes to the test user's avatar:
+<p><img src="images/archinsight-service_after_login.png" alt="Archinsight main page after login" width="700" /></p>
+If this doesn't take place, try refreshing the page.
